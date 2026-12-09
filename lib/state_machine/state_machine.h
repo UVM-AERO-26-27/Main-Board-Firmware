@@ -29,15 +29,13 @@ enum class SystemState : uint8_t {
 
 /** @brief How long Pac-Man has to report precharge done (REQ_SS1_003). */
 constexpr uint32_t kPrechargeTimeoutMs = 3500;
-
 /** @brief How long the ready-to-drive buzzer sounds (REQ_SS3_002, rules allow 1-3 s, EV9.4). */
 constexpr uint32_t kBuzzerDurationMs = 2000;
-
 /** @brief How long a board can go unheard before it counts as a fault (REQ_SYS_003). TBD. */
 constexpr uint32_t kBoardTimeoutMs = 500;
-
 /** @brief Message age used for a board that has not been heard from since boot. */
 constexpr uint32_t kNeverHeard = UINT32_MAX;
+
 
 /**
  * @brief Bit flags for each kind of fault (REQ_SYS_003).
@@ -56,5 +54,30 @@ namespace fault {
     constexpr uint16_t kContactorsOpen = 1u << 7; //< Pac-Man reports the main contactors open
     constexpr uint16_t kPrechargeTimeout = 1u << 8; //< Precharge did not finish in time
 }  // namespace fault
+
+
+/**
+ * @brief All info the state machine needs to decide the next state, gathered by the tasks.
+ */
+struct StateMachineInputs {
+    uint32_t now_ms = 0;  // Time since boot in milliseconds.
+
+    // Fault lines
+    bool bms_fault = false; // BMS fault line
+    bool insulation_fault = false; // Insulation monitoring device fault line
+    bool vicor_fault = false; // Vicor fault line
+
+    // Time since each board was last heard on CAN
+    uint32_t pacman_age_ms = kNeverHeard;
+    uint32_t bms_age_ms = kNeverHeard;
+    uint32_t inverter_age_ms = kNeverHeard;
+
+    // Latest Pac-Man status.
+    bool loop_closed = false; // Shutdown loop closed (tractive system master switch on)
+    bool precharge_done = false; // Precharge finished
+    bool contactors_closed = false; // Main contactors closed
+
+    bool start_button = false;  // Start button level: true = pressed
+};
 
 #endif // STATE_MACHINE_H
