@@ -80,4 +80,15 @@ struct StateMachineInputs {
     bool start_button = false;  // Start button level: true = pressed
 };
 
+/**
+ * @brief What the rest of the firmware should do this cycle.
+ */
+struct StateMachineOutputs {
+    SystemState state = SystemState::kTractiveSystemOff;
+    bool request_tractive_system = false; // Requestion Pac-Man to precharge and keep contactors closed (states 1-3). Over Can
+    bool buzzer_on = false; //Drive RTD_BUZZER high when reaching state 3
+    bool inverter_enabled = false;  // Send the inverter enable. When false, send zero torque with the inverter disabled (REQ_SYS_004).
+    uint16_t faults = fault::kNone;  ///< Active fault flags this cycle (for the heartbeat)
+};
+
 #endif // STATE_MACHINE_H
