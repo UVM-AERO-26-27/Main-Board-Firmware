@@ -91,4 +91,40 @@ struct StateMachineOutputs {
     uint16_t faults = fault::kNone;  ///< Active fault flags this cycle (for the heartbeat)
 };
 
+/**
+ * @brief The tractive system state machine (Figure 41).
+ *
+ * Call Update() once per control cycle. Starts in kTractiveSystemOff (REQ_BOOT_006).
+ */
+class StateMachine {
+   public:
+    /**
+     * @brief Runs one cycle: checks faults, moves to the next state if needed, returns outputs.
+     * @param in The latest inputs gathered by the tasks.
+     * @return What the firmware should do this cycle.
+     */
+    StateMachineOutputs Update(const StateMachineInputs& in);
+
+    /** @brief The current state. */
+    SystemState state() const { return state_; }
+
+   private:
+    void EnterState(SystemState next, uint32_t now_ms);
+    uint16_t CheckFaults(const StateMachineInputs& in) const;
+
+    // REQ_BOOT_006
+    // All members of the class below use_ as a postfix to indicated that they will stay alive as long as the state machine is alive. 
+    // They are not reset when the state machine transitions to a new state. This is google style guide for naming class members.
+    SystemState state_ = SystemState::kTractiveSystemOff;  
+    uint32_t state_entry_ms_ = 0;
+
+    // Starts as "pressed" so a button that is stuck or held at power-up has to be released before
+    // it can count as a press (EV7.7: the start action can't be left "on").
+    bool start_was_pressed_ = true;
+
+    // Draft decision (not yet in requirements.md): after a precharge timeout, wait for the shutdown
+    // loop to open and close again before retrying, so a failing precharge isn't retried forever.
+    bool precharge_locked_out_ = false;
+};
+
 #endif // STATE_MACHINE_H
