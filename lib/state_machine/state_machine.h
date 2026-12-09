@@ -39,4 +39,22 @@ constexpr uint32_t kBoardTimeoutMs = 500;
 /** @brief Message age used for a board that has not been heard from since boot. */
 constexpr uint32_t kNeverHeard = UINT32_MAX;
 
+/**
+ * @brief Bit flags for each kind of fault (REQ_SYS_003).
+ *
+ * The flags are combined into one uint16_t so the heartbeat can report exactly what is wrong.
+ */
+namespace fault {
+    constexpr uint16_t kNone = 0; // All bits off, no faults active
+    constexpr uint16_t kBms = 1u << 0; //< BMS fault line active
+    constexpr uint16_t kInsulation = 1u << 1; //< Insulation monitoring device fault line active
+    constexpr uint16_t kVicor = 1u << 2; //< Vicor fault line active (states 2 and 3 only)
+    constexpr uint16_t kPacManTimeout = 1u << 3; //< Pac-Man not heard within kBoardTimeoutMs
+    constexpr uint16_t kBmsTimeout = 1u << 4; //< BMS not heard within kBoardTimeoutMs
+    constexpr uint16_t kInverterTimeout = 1u << 5; //< Inverter not heard within kBoardTimeoutMs
+    constexpr uint16_t kLoopOpen = 1u << 6; //< Pac-Man reports the shutdown loop open
+    constexpr uint16_t kContactorsOpen = 1u << 7; //< Pac-Man reports the main contactors open
+    constexpr uint16_t kPrechargeTimeout = 1u << 8; //< Precharge did not finish in time
+}  // namespace fault
+
 #endif // STATE_MACHINE_H
