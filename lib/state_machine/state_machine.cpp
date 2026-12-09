@@ -77,3 +77,9 @@ StateMachineOutputs StateMachine::Update(const StateMachineInputs& in) {
     out.inverter_enabled = driving && time_in_new_state >= kBuzzerDurationMs;
     return out;
 }
+
+
+void StateMachine::EnterState(SystemState next, uint32_t now_ms) {
+    state_ = next;
+    state_entry_ms_ = now_ms;
+}
