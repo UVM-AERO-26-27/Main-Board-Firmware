@@ -157,7 +157,7 @@ void test_REQ_SS3_002_buzzer_sounds_for_2_s_then_REQ_SS3_001_inverter_enabled() 
 void test_REQ_SS3_004_start_press_returns_to_state_2() {
     StateMachine sm;
     GoToDrive(sm);
-    sm.Update(Energized(400));  // button released
+    sm.Update(Energized(400)); // button released
     StateMachineInputs press = Energized(500);
     press.start_button = true;
     StateMachineOutputs out = sm.Update(press);
@@ -222,7 +222,33 @@ void test_REQ_SYS_003_vicor_fault_in_state_2_returns_to_state_0() {
 
 void test_REQ_SYS_004_inverter_disabled_outside_state_3() {
     StateMachine sm;
-    TEST_ASSERT_FALSE(sm.Update(AllGood(0)).inverter_enabled);      // state 1
-    TEST_ASSERT_FALSE(sm.Update(Energized(100)).inverter_enabled);  // state 2
-    TEST_ASSERT_FALSE(sm.Update(Energized(5000)).buzzer_on);        // still state 2
+    TEST_ASSERT_FALSE(sm.Update(AllGood(0)).inverter_enabled); // state 1
+    TEST_ASSERT_FALSE(sm.Update(Energized(100)).inverter_enabled); // state 2
+    TEST_ASSERT_FALSE(sm.Update(Energized(5000)).buzzer_on); // still state 2
+}
+
+int main() {
+    UNITY_BEGIN();
+    RUN_TEST(test_state_numbers_match_can_values);
+    RUN_TEST(test_REQ_BOOT_006_starts_in_state_0);
+    RUN_TEST(test_REQ_SS0_001_stays_in_state_0_until_every_board_is_heard);
+    RUN_TEST(test_REQ_SS0_001_stays_in_state_0_while_loop_open);
+    RUN_TEST(test_REQ_SS0_002_stays_in_state_0_with_bms_fault);
+    RUN_TEST(test_REQ_SS0_001_moves_to_precharge_when_conditions_met);
+    RUN_TEST(test_REQ_SS1_006_precharge_done_moves_to_state_2);
+    RUN_TEST(test_REQ_SS1_004_precharge_timeout_returns_to_state_0);
+    RUN_TEST(test_precharge_retry_waits_for_loop_to_open_and_close);
+    RUN_TEST(test_REQ_SS1_005_loop_opening_during_precharge_returns_to_state_0);
+    RUN_TEST(test_REQ_SS2_003_start_press_moves_to_state_3);
+    RUN_TEST(test_REQ_SS2_003_held_button_does_not_count_as_a_press);
+    RUN_TEST(test_REQ_SS3_002_buzzer_sounds_for_2_s_then_REQ_SS3_001_inverter_enabled);
+    RUN_TEST(test_REQ_SS3_004_start_press_returns_to_state_2);
+    RUN_TEST(test_REQ_SS3_006_bms_fault_in_drive_returns_to_state_0);
+    RUN_TEST(test_REQ_SYS_003_insulation_fault_in_drive_returns_to_state_0);
+    RUN_TEST(test_REQ_SYS_003_board_timeout_in_drive_returns_to_state_0);
+    RUN_TEST(test_REQ_SYS_003_contactors_opening_in_state_2_returns_to_state_0);
+    RUN_TEST(test_REQ_SYS_003_vicor_fault_ignored_before_state_2);
+    RUN_TEST(test_REQ_SYS_003_vicor_fault_in_state_2_returns_to_state_0);
+    RUN_TEST(test_REQ_SYS_004_inverter_disabled_outside_state_3);
+    return UNITY_END();
 }
