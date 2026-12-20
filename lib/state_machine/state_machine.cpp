@@ -20,10 +20,13 @@ StateMachineOutputs StateMachine::Update(const StateMachineInputs& in) {
     // TBD decision: opening the shutdown loop clears the precharge lockout.
     if (state_ == SystemState::kTractiveSystemOff && !in.loop_closed) {
         precharge_locked_out_ = false;
+        vicor_locked_out_ = false;
     }
 
     uint16_t faults = CheckFaults(in);
     const uint32_t time_in_state = in.now_ms - state_entry_ms_;
+
+    if (faults & fault::kVicor) vicor_locked_out_ = true;
 
     switch (state_) {
         case SystemState::kTractiveSystemOff:
@@ -110,6 +113,9 @@ uint16_t StateMachine::CheckFaults(const StateMachineInputs& in) const {
 
     // Draft decision: a precharge timeout keeps blocking until the loop is cycled. Bitflag
     if (precharge_locked_out_) faults |= fault::kPrechargeTimeout;
+
+    // Draft decision: a Vicor lockout keeps blocking until the loop is cycled. Bitflag
+    if (vicor_locked_out_) faults |= fault::kVicor;
 
     return faults;
 }
